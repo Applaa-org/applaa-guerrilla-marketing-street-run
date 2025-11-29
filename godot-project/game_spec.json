@@ -1,0 +1,68 @@
+{
+  "game": {
+    "name": "Guerrilla Marketing Street Run",
+    "type": "2D",
+    "genre": "adventure",
+    "description": "A 2D street challenge game where the player installs creative marketing stunts (street art, flash mobs, pop-up booths) while avoiding city guards and budget limits. Earn 'Buzz Points' to unlock crazier marketing tools."
+  },
+  "settings": {
+    "window": {
+      "width": 1024,
+      "height": 768
+    },
+    "physics": {
+      "gravity": 980
+    }
+  },
+  "player": {
+    "name": "Marketer",
+    "health": 100,
+    "speed": 250,
+    "abilities": ["move", "place_stunt", "jump"],
+    "budget": 1000,
+    "buzz_points": 0
+  },
+  "entities": {
+    "enemies": [
+      {
+        "name": "CityGuard",
+        "health": 50,
+        "speed": 150,
+        "damage": 20,
+        "behavior": "patrol"
+      }
+    ],
+    "collectibles": [
+      {
+        "name": "StreetArt",
+        "value": 50,
+        "cost": 100
+      },
+      {
+        "name": "FlashMob",
+        "value": 100,
+        "cost": 200
+      },
+      {
+        "name": "PopUpBooth",
+        "value": 150,
+        "cost": 300
+      }
+    ]
+  },
+  "levels": [
+    {
+      "name": "Downtown Street",
+      "background": "urban_street",
+      "obstacles": ["guard", "budget_limit"]
+    }
+  ],
+  "logic": {
+    "winCondition": "reach_goal",
+    "loseCondition": "caught_by_guard | budget_zero",
+    "scoring": {
+      "pointsPerStunt": 50,
+      "pointsPerBuzz": 10
+    }
+  }
+}

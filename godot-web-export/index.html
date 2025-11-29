@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guerrilla Marketing Street Run - Preview</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; background: #333; color: white; }
+        canvas { display: block; margin: 0 auto; border: 2px solid #fff; }
+        #ui { position: absolute; top: 10px; left: 10px; }
+        button { margin: 5px; padding: 10px; background: #555; color: white; border: none; cursor: pointer; }
+        button:hover { background: #777; }
+    </style>
+</head>
+<body>
+    <div id="ui">
+        <div>Score: <span id="score">0</span></div>
+        <div>Budget: <span id="budget">1000</span></div>
+        <div>Buzz Points: <span id="buzz">0</span></div>
+        <button id="placeStunt">Place Stunt</button>
+        <button id="restart">Restart</button>
+    </div>
+    <canvas id="gameCanvas" width="1024" height="768"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let score = 0, budget = 1000, buzz = 0;
+        let player = { x: 100, y: 500, vx: 0, vy: 0 };
+        let guards = [{ x: 400, y: 500, vx: 2 }, { x: 700, y: 500, vx: 2 }];
+        let stunts = [];
+        let goal = { x: 900, y: 500 };
+        let keys = {};
+
+        document.addEventListener('keydown', (e) => keys[e.code] = true);
+        document.addEventListener('keyup', (e) => keys[e.code] = false);
+        document.getElementById('placeStunt').addEventListener('click', placeStunt);
+        document.getElementById('restart').addEventListener('click', restart);
+
+        function update() {
+            // Player movement (simplified)
+            if (keys.KeyA) player.vx = -5;
+            else if (keys.KeyD) player.vx = 5;
+            else player.vx *= 0.9;
+            if (keys.Space && player.y >= 500) player.vy = -10;
+            player.vy += 0.5;
+            player.x += player.vx;
+            player.y += player.vy;
+            if (player.y > 500) player.y = 500;
+
+            // Guards patrol
+            guards.forEach(g => {
+                g.x += g.vx;
+                if (g.x < 300 || g.x > 800) g.vx *= -1;
+                if (Math.abs(g.x - player.x) < 50 && Math.abs(g.y - player.y) < 50) {
+                    alert('Caught! Game Over');
+                    restart();
+                }
+            });
+
+            // Check goal
+            if (Math.abs(player.x - goal.x) < 50 && Math.abs(player.y - goal.y) < 50) {
+                alert('Victory!');
+                restart();
+            }
+
+            updateUI();
+        }
+
+        function placeStunt() {
+            if (budget >= 100) {
+                budget -= 100;
+                buzz += 50;
+                score += 50;
+                stunts.push({ x: player.x + 50, y: 500 });
+            }
+        }
+
+        function restart() {
+            player = { x: 100, y: 500, vx: 0, vy: 0 };
+            score = 0; budget = 1000; buzz = 0; stunts = [];
+        }
+
+        function updateUI() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('budget').textContent = budget;
+            document.getElementById('buzz').textContent = buzz;
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // Floor
+            ctx.fillStyle = '#666';
+            ctx.fillRect(0, 550, 1024, 50);
+            // Player
+            ctx.fillStyle = '#0f0';
+            ctx.fillRect(player.x, player.y, 40, 60);
+            // Guards
+            ctx.fillStyle = '#f00';
+            guards.forEach(g => ctx.fillRect(g.x, g.y, 40, 60));
+            // Goal
+            ctx.fillStyle = '#ff0';
+            ctx.fillRect(goal.x, goal.y, 50, 100);
+            // Stunts
+            ctx.fillStyle = '#00f';
+            stunts.forEach(s => ctx.fillRect(s.x, s.y, 30, 30));
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+        gameLoop();
+    </script>
+</body>
+</html>
